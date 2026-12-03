@@ -1,0 +1,31 @@
+ER.04 | FIS y representación Gray
+Estado del motor: velocidad física, corriente y estado de carga.
+Estado del controlador: velocidad filtrada, error y PWM previos.
+Cromosoma fijo: [a_error | a_cambio | q_1 | ... | q_R].
+Cada bloque tiene 8 bits Gray. Las reglas se fijan después de extraerlas.
+
+FUNCION DECODIFICAR_BLOQUE(gray[0..7], minimo, maximo):
+    bin[0] = gray[0]
+    PARA i = 1 HASTA 7: bin[i] = bin[i-1] XOR gray[i]
+    j = convertir_a_entero(bin)
+    RETORNAR minimo + j * (maximo - minimo) / 255
+
+FUNCION MEMBRESIAS(x, a):
+    neg = recortar(-x/a, 0, 1)
+    pos = recortar(x/a, 0, 1)
+    cero = 1 - neg - pos
+    RETORNAR [neg, cero, pos]
+
+FUNCION FIS_PASO(medida, referencia, estado_previo, parametros, reglas):
+    filtrada = alfa*medida + (1-alfa)*estado_previo.filtrada
+    e = recortar((referencia-filtrada)/Eref, -1, 1)
+    d = recortar((e-estado_previo.e)/Dref, -1, 1)
+    PARA cada regla j:
+        w[j] = producto de las pertenencias de sus antecedentes
+        # Una variable omitida aporta 1 al producto.
+    SI suma(w) <= tolerancia:
+        marcar FALTA_DE_COBERTURA
+        RETORNAR señal segura definida por la planta
+    incremento = suma(w[j]*q[j]) / suma(w)
+    pwm = recortar(estado_previo.pwm + incremento, 0, 1)
+    RETORNAR pwm, incremento, estado_actual
