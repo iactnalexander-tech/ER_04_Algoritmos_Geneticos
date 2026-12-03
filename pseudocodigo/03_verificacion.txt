@@ -1,0 +1,23 @@
+ER.04 | Protocolo de prueba, sin mediciones actuales
+
+Comparar el FIS inicial, el FIS ajustado con el AG y un método de descenso
+proyectado en la versión continua del problema. Usar las mismas reglas,
+el mismo modelo, los mismos límites, escenarios y presupuesto.
+
+ESCENARIOS: arranque, cambio de velocidad, cambio de carga, ruido normal
+y alto, velocidades y semillas nuevas. No superar límites de la planta.
+
+REGISTRO: escenario, semilla, configuración, tiempo, MSE, sobreimpulso,
+tiempo de establecimiento, corriente pico, violaciones y total de pruebas.
+Distinguir la velocidad del modelo de la lectura ruidosa del sensor.
+Usar perturbaciones iguales al comparar y semillas nuevas en la prueba final.
+
+PRESUPUESTO: filtrar con comprobaciones simples; usar el modelo rápido
+para todos, y el detallado para finalistas y una muestra de descartados.
+Guardar resultados con la versión del modelo y la semilla; no repetir
+pruebas que ya se hicieron en las mismas condiciones. Medir el tiempo
+con equipos equivalentes.
+
+ACEPTACIÓN: cero violaciones en los escenarios requeridos. Comparar con
+el FIS inicial y explicar mejoras o retrocesos. Si se hace un ensayo real,
+usar supervisión y protecciones activas antes de aplicar el ajuste.
