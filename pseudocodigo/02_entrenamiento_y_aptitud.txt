@@ -1,0 +1,45 @@
+ER.04 | Extracción, evolución y aptitud
+
+Separar corridas completas en entrenamiento, validación y prueba (60/20/20).
+Ajustar escalas, filtro y modelo con entrenamiento. Clasificar los cambios PWM
+históricos de corridas confiables en bajar, mantener y subir.
+
+EXTRAER_REGLAS_SLAVE(entrenamiento):
+    marcar la cobertura pendiente de cada registro útil
+    MIENTRAS falte cobertura y no se alcance el máximo de reglas:
+        buscar una regla con un AG
+        puntuar cobertura útil, acierto y número de antecedentes
+        SI no supera los mínimos de cobertura y acierto: detener
+        guardar la regla y reducir el peso de los registros bien cubiertos
+    eliminar duplicados y revisar conflictos y cobertura en una malla
+    SI hay huecos: revisar los antecedentes; no desplegar el controlador
+    congelar antecedentes y retornar reglas
+
+AJUSTAR_FIS:
+    iniciar 60 cromosomas; incluir uno cercano al FIS base
+    PARA g = 1 HASTA 40:
+        puntuar en paralelo los candidatos no evaluados antes
+        guardar el mejor ajuste viable hasta ahora
+        parar al agotar el presupuesto o después de 8 generaciones
+            consecutivas sin una mejora de J mayor a 0.0001
+        conservar hasta dos élites distintas y viables
+        MIENTRAS falte completar la población:
+            elegir padres mediante torneos separados de tamaño 2
+            cruzar en un punto con probabilidad 0.85
+            mutar cada bit con probabilidad 0.01
+        si cae la diversidad: introducir candidatos nuevos sin quitar élites
+        reemplazar población
+    SI no hay un ajuste viable: reportar y no desplegar
+    elegir entre finalistas en validación; probar al elegido en el conjunto final
+
+APTITUD(cromosoma, escenarios, semillas):
+    decodificar a_error y a_cambio en [0.20,0.60]; q_j en [-0.15,0.15]
+    descartar faltas de cobertura o violaciones comprobables sin simular
+    PARA cada escenario:
+        usar las mismas perturbaciones para todos los candidatos
+        simular, medir velocidad física y comprobar corriente y límites
+        SI se viola un límite o el ajuste es inestable: devolver F=1 y el motivo
+        calcular MSE de (referencia - velocidad física) / velocidad nominal
+        calcular el promedio del cuadrado de los cambios de PWM
+    J = promedio de [MSE + 0.05 * promedio de cambios de PWM al cuadrado]
+    devolver F = 2 + 1/(1 + J), J, estado viable
